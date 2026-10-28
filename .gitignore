@@ -11,8 +11,8 @@ node_modules/
 dist/
 *.tsbuildinfo
 
-# Scratch test scripts
-tests/scratch/
+# Scratch scripts, at any depth — they have carried live credentials
+scratch/
 coverage/
 
 # Migrated to pnpm
