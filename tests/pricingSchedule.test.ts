@@ -15,7 +15,7 @@ import {
   type PricingStep,
 } from "#src/config";
 
-type ScheduledModel = { name: string; pricingSchedule: PricingStep[] };
+type ScheduledModel = { name: string; pricingSchedule: PricingStep[]; outputTypes: string[] };
 
 const scheduled = (Object.values(MODELS) as unknown as Array<Record<string, unknown>>).filter((model) =>
   Array.isArray(model.pricingSchedule),
@@ -36,12 +36,15 @@ afterEach(() => {
 });
 
 describe("pricingSchedule — the catalog's data", () => {
-  it("is carried by Gemini 4 Argon and the 3.6 / 3.7 / 3.8 Flash models", () => {
+  it("is carried by Gemini 4 Argon and Carbon, the 3.6 / 3.7 / 3.8 Flash models and the 3.8 TTS pair", () => {
     expect(scheduled.map((model) => model.name).sort()).toEqual([
       "gemini-3.6-flash",
       "gemini-3.7-flash",
       "gemini-3.8-flash",
+      "gemini-3.8-flash-lite-tts",
+      "gemini-3.8-flash-tts",
       "gemini-4-argon",
+      "gemini-4-carbon",
     ]);
   });
 
@@ -67,6 +70,8 @@ describe("pricingSchedule — every accessor reads the card in effect", () => {
     "%s: the base card until the first step, that step's card from its instant on",
     (name, model) => {
       const [firstStep] = model.pricingSchedule;
+      // A speech model is priced and offered under text → audio, the rest under text → text.
+      const output = model.outputTypes.includes(MODALITY_TYPES.AUDIO) ? MODALITY_TYPES.AUDIO : MODALITY_TYPES.TEXT;
       const start = Date.parse(firstStep.from);
       clockAt(start - 1);
       const base = { ...catalogPricing(name)! };
@@ -78,9 +83,9 @@ describe("pricingSchedule — every accessor reads the card in effect", () => {
       ] as const) {
         vi.setSystemTime(instant);
         expect(catalogPricing(name)).toEqual(expected);
-        expect(getPricing(MODALITY_TYPES.TEXT, MODALITY_TYPES.TEXT)[name]).toEqual(expected);
+        expect(getPricing(MODALITY_TYPES.TEXT, output)[name]).toEqual(expected);
         // getModelOptions is what /config sends the client.
-        const option = getModelOptions(MODALITY_TYPES.TEXT, MODALITY_TYPES.TEXT)[PROVIDERS.GOOGLE]?.find(
+        const option = getModelOptions(MODALITY_TYPES.TEXT, output)[PROVIDERS.GOOGLE]?.find(
           (entry) => entry.name === name,
         );
         expect(option?.pricing).toEqual(expected);
