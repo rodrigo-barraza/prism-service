@@ -25,11 +25,16 @@ describe("gemini-4-carbon", () => {
       lockedSampling: true,
       implicitCacheOnly: true,
     });
-    expect(carbon.pricing).toMatchObject({ inputPerMillion: 2.0, outputPerMillion: 10.0 });
-    expect((carbon.pricingSchedule as { pricing: unknown }[])[0].pricing).toMatchObject({
-      inputPerMillion: 4.0,
-      outputPerMillion: 20.0,
-    });
+    // The launch price was $2 / $10; the Dec 1 list price ($4 / $20) is a
+    // dated entry, and the catalog serves whichever price is in force, so
+    // from 2026-12-01 on the model reads at its Dec 1 price.
+    const [dec1] = carbon.pricingSchedule as { from: string; pricing: unknown }[];
+    expect(dec1.from).toBe("2026-12-01T00:00:00-08:00");
+    expect(dec1.pricing).toMatchObject({ inputPerMillion: 4.0, outputPerMillion: 20.0 });
+    const inForce = Date.now() >= Date.parse(dec1.from)
+      ? { inputPerMillion: 4.0, outputPerMillion: 20.0 }
+      : { inputPerMillion: 2.0, outputPerMillion: 10.0 };
+    expect(carbon.pricing).toMatchObject(inForce);
   });
 
   it("switches thinking off with thinkingBudget 0 and sends no sampling", () => {
