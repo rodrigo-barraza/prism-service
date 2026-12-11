@@ -269,6 +269,28 @@ export const LUPOS_TOOL_POLICY_SECTIONS: ToolPolicySection[] = [
       "set_discord_nickname",
     ],
   },
+  {
+    // Pack Court: "lupos settle this" and the "Wolf Verdict" right-click
+    // (lupos-bot commands/context). Rendered whenever the gold tools are
+    // — they are enabled by default — since a ruling may fine or reward
+    // with them, and when a poll or thread tool reaches the model.
+    content: (locale) =>
+      PromptLocaleService.get(locale, "personas.lupos.toolPolicyPackCourt"),
+    requires: [
+      "give_discord_gold",
+      "mug_discord_gold",
+      "create_discord_poll",
+      "create_discord_thread",
+    ],
+  },
+  {
+    // "What did I miss?" — catch_up_discord_channel reads a channel live
+    // through lupos-bot (only one the asker can see). Discoverable: the
+    // pre-flight activates it on a catch-up ask.
+    content: (locale) =>
+      PromptLocaleService.get(locale, "personas.lupos.toolPolicyCatchUp"),
+    requires: ["catch_up_discord_channel"],
+  },
 ];
 
 // Lupos lives on Discord, so his tool surface is bounded by what lupos-bot
@@ -486,6 +508,7 @@ const LUPOS_ALLOWED_TOOLS = [
   "list_discord_reminders",
   "cancel_discord_reminder",
   "set_discord_nickname",
+  "catch_up_discord_channel",
   // Gold — the hoard (capped per requester and per day by lupos-bot).
   "get_discord_gold_balance",
   "give_discord_gold",

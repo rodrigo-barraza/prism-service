@@ -97,6 +97,7 @@ const HIS_OWN_TOOLS = [
   "get_discord_user_profile",
   "search_discord_messages",
   "create_discord_poll",
+  "catch_up_discord_channel",
   "schedule_discord_reminder",
   "search_spotify",
 ];

@@ -220,3 +220,38 @@ describe("Lupos persona Discord actions section", () => {
     expect(section).toMatch(/[Nn]ever (a )?slur/);
   });
 });
+
+describe("Lupos persona intents sections (2026-12-11)", () => {
+  function policyWith(toolNames: string[], locale = "en"): string {
+    const enabledTools = [...defaultEnabledTools, ...toolNames];
+    const toolPolicy = LuposPersona.toolPolicy as (
+      context: Record<string, unknown>,
+    ) => string;
+    return toolPolicy({
+      locale,
+      enabledTools,
+      resolvedToolNames: enabledTools,
+    });
+  }
+
+  it.each(["en", "caveman"])("renders Pack Court on every turn, with the gold tools (%s)", (locale) => {
+    expect(defaultEnabledTools).toContain("mug_discord_gold");
+    const policy = buildColdStartPolicy(locale);
+    expect(policy).toContain("# Pack Court");
+    expect(policy).toContain("Wolf Verdict: settle this");
+    expect(policy).toContain("`create_discord_poll`");
+  });
+
+  it.each(["en", "caveman"])("renders the catch-up rules only once catch_up_discord_channel reaches the model (%s)", (locale) => {
+    expect(defaultEnabledTools).not.toContain("catch_up_discord_channel");
+    expect(buildColdStartPolicy(locale)).not.toContain("catch_up_discord_channel");
+    expect(policyWith(["catch_up_discord_channel"], locale)).toMatch(/# Catch(ing)? People Up/);
+  });
+
+  it.each(["en", "caveman"])("counts a bribe only on the answered message, and claims no presence (%s)", (locale) => {
+    const policy = policyWith([], locale);
+    expect(policy).toMatch(/bribe count(s)? only from (the )?message you (are )?answer/);
+    expect(policy).toContain("presenceAvailable: true");
+    expect(policy).toContain("EARLIER IN THE REPLY CHAIN");
+  });
+});
